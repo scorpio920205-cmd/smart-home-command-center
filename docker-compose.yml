@@ -1,0 +1,22 @@
+services:
+  command-center:
+    container_name: smart-home-command-center
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - TZ=Asia/Taipei
+      - HA_URL=${HA_URL:-http://your-ha-host:8123}
+      - HA_TOKEN=${HA_TOKEN:?Please set HA_TOKEN in .env or Container Manager environment}
+      - NAS_IP=${NAS_IP:-}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3001/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
